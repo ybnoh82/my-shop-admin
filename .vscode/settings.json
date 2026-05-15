@@ -1,0 +1,29 @@
+{
+  // Biome 설정
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
+  },
+  // 언어별로 Biome을 기본 포맷터로 지정
+  "[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[javascriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
+  "[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+
+  // Tailwind CSS 설정
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  // shadcn 컴포넌트에서 tailwindcss 플러그인 lint 경고 너무 많이 뜸.
+  "tailwindCSS.lint.cssConflict": "ignore",
+  "tailwindCSS.lint.suggestCanonicalClasses": "ignore",
+
+  // TypeScript 절대 경로 import
+  "js/ts.preferences.importModuleSpecifier": "non-relative",
+
+  // ESLint/Prettier 비활성화 (Biome 충돌 방지)
+  "eslint.enable": false,
+  "prettier.enable": false
+}
