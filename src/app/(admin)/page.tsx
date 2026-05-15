@@ -1,4 +1,4 @@
-export default function Home() {
+export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-3 p-8">
       <h1 className="font-bold font-heading text-2xl">hello world</h1>
