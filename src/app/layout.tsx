@@ -23,7 +23,7 @@ export default function RootLayout({
   return (
     <html
       lang="ko"
-      className={`${pretendard.variable} ${gmarket.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${pretendard.variable} ${gmarket.variable} ${geistMono.variable} nice-scroll h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
