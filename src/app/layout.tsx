@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+
+import { DarkModeProvider } from "@/components/dark-mode/dark-mode-provider";
+import { DarkModeToggle } from "@/components/dark-mode/dark-mode-toggle";
+
 import { gmarket, pretendard } from "@/fonts";
 
 import "./globals.css";
@@ -24,8 +30,24 @@ export default function RootLayout({
     <html
       lang="ko"
       className={`${pretendard.variable} ${gmarket.variable} ${geistMono.variable} nice-scroll h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <TooltipProvider>
+          <DarkModeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <div>{children}</div>
+            <div className="fixed right-4 bottom-4">
+              <DarkModeToggle />
+            </div>
+            <Toaster />
+          </DarkModeProvider>
+        </TooltipProvider>
+      </body>
     </html>
   );
 }
