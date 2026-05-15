@@ -8,9 +8,6 @@ export default function DashboardPage() {
       <div className="h-80 w-7xl bg-amber-300"></div>
       <div className="h-80 w-7xl bg-amber-300"></div>
       <div className="h-80 w-7xl bg-amber-300"></div>
-      <div className="h-80 w-7xl bg-amber-300"></div>
-      <div className="h-80 w-7xl bg-amber-300"></div>
-      <div className="h-80 w-7xl bg-amber-300"></div>
     </div>
   );
 }
