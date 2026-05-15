@@ -52,17 +52,17 @@ function NavigationMenuDemo() {
     <NavigationMenu>
       <NavigationMenuList>
         <NavigationMenuItem>
-          <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
+          <NavigationMenuTrigger>UI컴포넌트예제</NavigationMenuTrigger>
           <NavigationMenuContent>
             <ul className="w-96">
-              <ListItem href="/docs" title="Introduction">
-                Re-usable components built with Tailwind CSS.
+              <ListItem href="/examples/form" title="Form">
+                React Hook Form + zod
               </ListItem>
-              <ListItem href="/docs/installation" title="Installation">
-                How to install dependencies and structure your app.
+              <ListItem href="/examples/data-table" title="데이터테이블">
+                Tanstack Table, Dice UI Data Table
               </ListItem>
-              <ListItem href="/docs/primitives/typography" title="Typography">
-                Styles for headings, paragraphs, lists...etc
+              <ListItem href="/examples/state" title="상태관리">
+                swr, zustand, nuqs
               </ListItem>
             </ul>
           </NavigationMenuContent>
