@@ -107,7 +107,7 @@
 
 ---
 
-#### `[ ]` B4. 서비스(use case) 레이어 자리 잡기 [규모: M, 의존: B1 권장 (먼저 컨벤션화)]
+#### `[~]` B4. 서비스(use case) 레이어 자리 잡기 [규모: M, 의존: B1 권장 (먼저 컨벤션화)] — 부분 완료 2026-05-18 (인프라/컨벤션만, 첫 services 함수는 다음 도메인 작업 시)
 
 **현재**
 - 각 도메인이 `queries.ts` + `mutations.ts`만 가짐
@@ -330,3 +330,4 @@
 ## 작업 로그 (항목 완료 시 여기 기록)
 
 - 2026-05-18 **B1 완료** — `AGENTS.md` 전면 개정(진입점 + 5룰 + 가이드 문서 인덱스). `docs/contributing/` 신설 — `architecture.md`(레이어/디렉토리/DB/OpenAPI), `conventions.md`(응답 규약/DomainError/zod/numeric/SWR/폼), `new-domain.md`(5-파일 체크리스트), `workflow.md`(typecheck/lint/format, 시나리오, 커밋). 메모리에 분산되어 있던 컨벤션을 전부 레포 문서로 이관 — 메모리 의존성 제거.
+- 2026-05-18 **B4 부분 완료 (좁힘)** — `src/services/_shared/tx.ts` (트랜잭션 wrapper + `Tx` 타입 export), `src/services/_shared/audit.ts` (`recordAudit` stub — B5 자리). `docs/contributing/conventions.md`에 'Service 레이어(도메인 협력)' 섹션 추가. `new-domain.md` 사전 결정 체크리스트에 도메인 vs services 분기 항목 추가. 실제 services 함수는 0개 — 다음 도메인(주문 등) 작업 시 첫 사례 등장 시점에 mutations 시그니처(`tx`/`ctx` 인자) 컨벤션 확정 예정.

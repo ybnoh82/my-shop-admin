@@ -152,6 +152,58 @@ updatedAt: row.updatedAt.toISOString(),
 
 ---
 
+## Service 레이어 (도메인 협력)
+
+여러 도메인이 함께 변경되는 워크플로(예: "주문 결제 → 재고 차감 → 포인트 적립 → 알림")는 `src/services/<usecase>.ts` 에 둔다.
+
+### 분기 룰
+
+| 상황 | 위치 |
+| --- | --- |
+| 단일 도메인 안에서 닫히는 룰 | `src/domains/<x>/mutations.ts` |
+| 여러 도메인이 같이 변경 / 외부 시스템 호출 / audit 기록 필요 | `src/services/<usecase>.ts` |
+
+판단 어려우면 mutations에서 시작 → 다른 도메인 import가 필요해지면 services로 이동.
+
+### 트랜잭션 시작
+
+services 함수는 진입점에서 `runInTransaction`으로 트랜잭션을 시작하고, 도메인 mutations에 `tx`를 인자로 넘긴다. 사용 예시 코드는 `src/services/_shared/tx.ts` 참고.
+
+```ts
+import { runInTransaction } from "@/services/_shared/tx";
+import { recordAudit } from "@/services/_shared/audit";
+
+export async function placeOrder(input, ctx) {
+  return runInTransaction(async (tx) => {
+    const order = await createOrder(tx, input);
+    await decrementStock(tx, input.items);
+    await recordAudit(tx, {
+      entity: "orders",
+      entityId: order.id,
+      action: "create",
+      before: null,
+      after: order,
+      userId: ctx.userId,
+    });
+    return order;
+  });
+}
+```
+
+### 룰
+
+- **API Route는 mutations 또는 services 중 하나만 호출** (둘 다 호출 금지 — 트랜잭션 경계가 무너짐)
+- **감사 로그(`recordAudit`)는 services에서만 호출** — `mutations`에서 직접 호출 금지
+- mutations이 services에서 호출되는 경우의 시그니처(예: `tx` 인자 받기, ctx 인자 받기)는 **첫 services 함수 작성 시 결정** → 그 때 이 문서를 갱신
+- 외부 시스템 호출(메시지큐 / 알림 / 결제 등)도 services에서. B5(outbox) 도입 시 통합
+
+### 현재 상태
+
+실제 services 함수는 아직 **0개**. 첫 사례는 다음 도메인(주문 등) 작업 시 자연스럽게 등장.
+지금은 `src/services/_shared/`에 인프라(`tx.ts`, `audit.ts`) 자리만 만들어둠.
+
+---
+
 ## SWR 캐시 키 + 무효화
 
 ### Keys 컨벤션 (`domains/<x>/client.ts`)

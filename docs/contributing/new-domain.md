@@ -12,6 +12,7 @@
 - [ ] 자식 컬렉션이 있는가? (예: products는 images/optionGroups/variants 가짐 → 트랜잭션 필요)
 - [ ] 트리 구조인가? (예: categories — depth/path 비정규화 필요)
 - [ ] 페이지네이션/필터가 필요한 list인가? (예: products — 필터 쿼리스트링 + prefix 매칭 mutate 사용)
+- [ ] **다른 도메인과의 협력이 필요한가?** 필요하면 `src/services/<usecase>.ts` 에 워크플로를 두고 mutations은 단일 도메인 룰만 유지 (자세한 분기 룰: [conventions.md#service-레이어-도메인-협력](./conventions.md#service-레이어-도메인-협력))
 - [ ] 1차 스코프에서 제외할 항목 명시 (이미지 업로드, 권한 등)
 
 복잡도가 높은 경우 시작 전 사용자에게 결정 사항 한두 줄 + 제외 스코프 짧게 보고 후 진행.
