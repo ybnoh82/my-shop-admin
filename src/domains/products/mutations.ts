@@ -13,6 +13,7 @@ import {
 } from "@/lib/db/schema";
 import { DomainError } from "@/lib/errors";
 
+import { fromMoney } from "../_shared/mappers";
 import { findProductBySlug, getProductMinimalForExistence } from "./queries";
 import type { ProductInput } from "./schema";
 
@@ -33,10 +34,6 @@ async function assertCategoriesExist(categoryIds: string[]) {
       "존재하지 않는 카테고리가 포함되어 있습니다.",
     );
   }
-}
-
-function basePriceString(input: ProductInput) {
-  return input.basePrice.toFixed(2);
 }
 
 async function writeChildren(
@@ -105,7 +102,7 @@ async function writeChildren(
       .values({
         productId,
         sku: v.sku,
-        price: v.price.toFixed(2),
+        price: fromMoney(v.price),
         stock: v.stock,
         isActive: v.isActive,
       })
@@ -169,7 +166,7 @@ export async function createProduct(input: ProductInput) {
         slug: input.slug,
         description: input.description ? input.description : null,
         status: input.status,
-        basePrice: basePriceString(input),
+        basePrice: fromMoney(input.basePrice),
         stock: input.stock,
         isFeatured: input.isFeatured,
       })
@@ -203,7 +200,7 @@ export async function updateProduct(id: string, input: ProductInput) {
         slug: input.slug,
         description: input.description ? input.description : null,
         status: input.status,
-        basePrice: basePriceString(input),
+        basePrice: fromMoney(input.basePrice),
         stock: input.stock,
         isFeatured: input.isFeatured,
       })

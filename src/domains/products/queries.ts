@@ -3,6 +3,7 @@ import { and, asc, desc, eq, ilike, isNull, type SQL, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { brands, productImages, products } from "@/lib/db/schema";
 
+import { toIso, toMoney } from "../_shared/mappers";
 import type {
   ProductDetail,
   ProductListItem,
@@ -60,12 +61,12 @@ export async function listProducts(
     name: r.name,
     slug: r.slug,
     status: r.status as ProductListItem["status"],
-    basePrice: Number(r.basePrice),
+    basePrice: toMoney(r.basePrice),
     stock: r.stock,
     isFeatured: r.isFeatured,
     thumbnailUrl: r.thumbnailUrl,
-    createdAt: r.createdAt.toISOString(),
-    updatedAt: r.updatedAt.toISOString(),
+    createdAt: toIso(r.createdAt),
+    updatedAt: toIso(r.updatedAt),
   }));
 
   return { items, total, page: q.page, pageSize: q.pageSize };
@@ -109,11 +110,11 @@ export async function getProductDetail(
     slug: row.slug,
     description: row.description ?? "",
     status: row.status as ProductDetail["status"],
-    basePrice: Number(row.basePrice),
+    basePrice: toMoney(row.basePrice),
     stock: row.stock,
     isFeatured: row.isFeatured,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
+    createdAt: toIso(row.createdAt),
+    updatedAt: toIso(row.updatedAt),
     categoryIds: row.categories.map((c) => c.categoryId),
     images: row.images
       .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -143,7 +144,7 @@ export async function getProductDetail(
       return {
         id: v.id,
         sku: v.sku,
-        price: Number(v.price),
+        price: toMoney(v.price),
         stock: v.stock,
         isActive: v.isActive,
         optionValueIds: ordered,

@@ -197,18 +197,17 @@
 
 ---
 
-#### `[ ]` B9. 타입 자동 도출 강화 [규모: S]
+#### `[x]` B9. 타입 자동 도출 강화 [규모: S] — 부분 완료 2026-05-18 (매핑 헬퍼 추출 + 컨벤션 명문화, `$inferSelect` 도입은 보류)
 
-**현재**
-- DB row(drizzle) → API response(zod) → SWR data 가 별도 정의
-- 사이 매핑 코드 손으로 작성 (`queries.ts`의 Number(), toISOString() 등)
+**완료 요약**
+- `src/domains/_shared/mappers.ts` 신설 — `toMoney / toMoneyMaybe / fromMoney / toIso / toIsoMaybe` 5종
+- products/queries.ts 매핑 8곳 + products/mutations.ts numeric 입력 3곳을 헬퍼로 치환. `basePriceString` 로컬 헬퍼 제거 → `fromMoney`로 통일
+- `conventions.md` numeric/timestamp 섹션 — 헬퍼 표 + "직접 호출 금지" 룰 + raw row 반환 가능 조건(numeric 0개) 명문화
+- `new-domain.md` queries 섹션 안내 갱신
+- brands/categories는 numeric 없음 → raw row 반환 유지 (Next.js JSON 직렬화가 Date 처리)
 
-**문제**
-- 도메인 늘어나면 매핑 코드 폭발 + 누락 위험
-
-**권장 액션**
-- drizzle `$inferSelect` / `$inferInsert` 활용 또는 zod-drizzle 어댑터
-- 매핑이 필요한 부분(numeric → number, Date → string)을 `_shared` 헬퍼로 추출
+**보류**
+- `$inferSelect` / `$inferInsert` 활용으로 row 타입을 더 강하게 도출하는 작업은 별도 안건. 현재 도메인 3개 규모에선 헬퍼 추출만으로 누락 위험 충분히 완화됨. 도메인이 더 늘었을 때 재검토.
 
 ---
 
@@ -329,3 +328,4 @@
 - 2026-05-18 **B8 완료** — `nuqs` 도입(`NuqsAdapter` 설치). products 목록 필터(`q/status/brandId/page`)를 `useQueryStates`로 URL 동기화. 옵션 `history: "push"` + `clearOnDefault: true`로 잡음 제거 + 히스토리 복원 가능. `conventions.md`에 'URL 상태 동기화 (nuqs)' 섹션 추가 + `new-domain.md` 어드민 UI 항목에 안내. 검색어 입력 버퍼만 `useState` 유지(매 키 입력으로 URL 갱신하지 않기 위해).
 - 2026-05-18 **CI 도입 보류 (사용자 결정)** — 어드민 기능 일정 수준 완성 후 GitHub Actions 도입 예정. `.github/workflows/ci.yml` 신설했다가 즉시 삭제. `workflow.md`의 CI 섹션은 "추후 도입 예정" 표기로 변경. 그 전까지는 로컬에서 `npm run test` 수동 실행.
 - 2026-05-18 **B7 완료** — `src/lib/api/cache.ts`에 `invalidateListByPrefix` 헬퍼(`prefix` 자체와 `prefix?...`만 매칭, detail 키 제외) + 각 도메인 `client.ts`에 `invalidateX(opts: { detail?: string } = {})` 추가. UI 6곳에서 `mutate` 직접 import 제거. `conventions.md` SWR/폼/삭제 섹션 + `new-domain.md` client.ts 템플릿 & UI 항목 갱신. 4종 검증 통과(35 tests). 부수효과: products의 prefix 매칭이 detail 캐시까지 날리던 미세 버그도 함께 수정.
+- 2026-05-18 **B9 부분 완료** — `src/domains/_shared/mappers.ts` 5종 헬퍼(`toMoney / toMoneyMaybe / fromMoney / toIso / toIsoMaybe`). products/queries 8곳 + products/mutations 3곳 치환, `basePriceString` 로컬 헬퍼 제거. `conventions.md` numeric/timestamp 섹션을 헬퍼 표 + 직접 호출 금지 룰로 재작성 + raw row 반환 조건(numeric 0개) 명문화. `new-domain.md` queries 안내 갱신. brands/categories는 raw row 패턴 유지(numeric 없음). `$inferSelect` 활용은 도메인 더 늘어났을 때 재검토 — 보류.

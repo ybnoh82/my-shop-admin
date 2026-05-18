@@ -116,31 +116,40 @@ export function toBrandPersistence(input: BrandInput) {
 
 ## numeric / timestamp 매핑
 
-drizzle 동작 특성상 손으로 매핑이 필요한 곳:
+drizzle 동작 특성상 손으로 매핑이 필요한 곳이 있다. **모든 변환은 `src/domains/_shared/mappers.ts`의 헬퍼만 사용**한다. `Number()` / `toFixed()` / `toISOString()` 을 도메인 코드에서 직접 호출하지 않는다 — 누락 위험이 크고 도메인마다 변형이 생기기 쉽다.
+
+| 헬퍼 | 방향 | 용도 |
+| --- | --- | --- |
+| `toMoney(v: string)` | DB → API | numeric(NOT NULL) → number |
+| `toMoneyMaybe(v: string \| null)` | DB → API | numeric(nullable) → number \| null |
+| `fromMoney(v: number)` | API → DB | number → drizzle numeric 입력 string |
+| `toIso(d: Date)` | DB → API | timestamp(NOT NULL) → ISO 문자열 |
+| `toIsoMaybe(d: Date \| null)` | DB → API | timestamp(nullable) → string \| null |
 
 ### numeric 컬럼
 
-- drizzle `numeric(precision, scale)`은 string으로 반환 (정밀도 손실 방지)
-- 응답으로 내보낼 때: `Number(row.price)`로 매핑
-- 저장할 때: `value.toFixed(2)`로 string화
+drizzle `numeric(precision, scale)`은 정밀도 보존을 위해 string으로 반환.
 
 ```ts
 // queries.ts (응답)
-basePrice: Number(row.basePrice),
+basePrice: toMoney(row.basePrice),
 
 // mutations.ts (저장)
-basePrice: input.basePrice.toFixed(2),
+basePrice: fromMoney(input.basePrice),
 ```
 
 ### timestamp 컬럼
 
-- drizzle `timestamp({ withTimezone: true })`는 `Date` 반환
-- 응답 스키마는 `z.string()` — `row.createdAt.toISOString()`로 매핑
+drizzle `timestamp({ withTimezone: true })`는 `Date` 반환. 응답 스키마는 `z.string()`.
 
 ```ts
-createdAt: row.createdAt.toISOString(),
-updatedAt: row.updatedAt.toISOString(),
+createdAt: toIso(row.createdAt),
+updatedAt: toIso(row.updatedAt),
 ```
+
+### raw row 반환의 경우
+
+도메인에 numeric 컬럼이 **하나도 없으면** `db.select().from(x)` 결과를 그대로 반환해도 된다(예: brands, categories). Next.js `Response.json()`이 `Date`를 자동으로 ISO로 직렬화하기 때문. 단, **하나라도 numeric이 들어오는 순간 명시 매핑으로 전환**해야 한다 — 그 시점에 `_shared/mappers.ts` 헬퍼만 쓴다.
 
 ---
 

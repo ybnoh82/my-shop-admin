@@ -153,7 +153,7 @@ export async function findXBySlug(slug: string, excludeId?: string) {
 - 모든 where 절에 `isNull(<table>.deletedAt)`
 - 페이지네이션이 있다면 `limit/offset` + 별도 `count(*)::int` 쿼리
 
-numeric/timestamp 매핑이 필요한 경우 [conventions.md#numeric--timestamp-매핑](./conventions.md#numeric--timestamp-매핑) 참조.
+numeric 컬럼이 있거나 응답 shape이 raw row와 다른 경우, **반드시 `src/domains/_shared/mappers.ts` 헬퍼만 사용**한다 (`Number()` / `toFixed()` / `toISOString()` 직접 호출 금지). 자세한 룰: [conventions.md#numeric--timestamp-매핑](./conventions.md#numeric--timestamp-매핑).
 
 ### 2-3. `mutations.ts` (쓰기)
 
