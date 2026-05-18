@@ -6,18 +6,12 @@ import {
   productInputSchema,
   productListQuerySchema,
 } from "@/domains/products/schema";
+import { parseQuery } from "@/lib/api/parseQuery";
 import { badRequestFromZod, fail, ok } from "@/lib/api/response";
 import { DomainError } from "@/lib/errors";
 
 export async function GET(req: NextRequest) {
-  const sp = req.nextUrl.searchParams;
-  const parsed = productListQuerySchema.safeParse({
-    q: sp.get("q") ?? undefined,
-    status: sp.get("status") ?? undefined,
-    brandId: sp.get("brandId") ?? undefined,
-    page: sp.get("page") ? Number(sp.get("page")) : undefined,
-    pageSize: sp.get("pageSize") ? Number(sp.get("pageSize")) : undefined,
-  });
+  const parsed = parseQuery(req.nextUrl.searchParams, productListQuerySchema);
   if (!parsed.success) return badRequestFromZod(parsed.error);
 
   const result = await listProducts(parsed.data);

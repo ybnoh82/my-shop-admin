@@ -37,6 +37,31 @@ export async function POST(req: NextRequest) {
 
 DELETE는 `return new NextResponse(null, { status: 204 })`.
 
+### 쿼리 파싱 (`parseQuery`)
+
+필터/페이지가 있는 list GET은 `parseQuery(sp, schema)`로 통일한다 (`src/lib/api/parseQuery.ts`). `sp.get(...)`를 손으로 조립하지 않는다.
+
+```ts
+import { parseQuery } from "@/lib/api/parseQuery";
+
+export async function GET(req: NextRequest) {
+  const parsed = parseQuery(req.nextUrl.searchParams, xListQuerySchema);
+  if (!parsed.success) return badRequestFromZod(parsed.error);
+  const result = await listXs(parsed.data);
+  return ok(result);
+}
+```
+
+**스키마 작성 룰** (URLSearchParams는 모든 값이 string이라 zod 4 coerce가 필요):
+
+| 필드 타입 | schema 표기 |
+| --- | --- |
+| string | `z.string().optional()` 또는 enum |
+| number | `z.coerce.number().int().min(1).default(1)` |
+| boolean | `z.coerce.boolean()` |
+
+빈 문자열(`?page=`)은 `parseQuery`가 absent로 취급해서 `default()`가 정상 동작한다. 같은 키 중복(`?tag=a&tag=b`)은 현재 미지원 — 필요해지면 헬퍼를 확장한다.
+
 ---
 
 ## DomainError

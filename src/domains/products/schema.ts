@@ -223,7 +223,7 @@ export const productListQuerySchema = z.object({
   q: z.string().optional(),
   status: productStatusSchema.optional(),
   brandId: z.string().optional(),
-  page: z.number().int().min(1).default(1),
-  pageSize: z.number().int().min(1).max(100).default(20),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
 });
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;

@@ -367,6 +367,21 @@ export async function POST(req: NextRequest) {
 }
 ```
 
+**필터/페이지가 있는 list** (예: products) — `parseQuery` 헬퍼 사용:
+
+```ts
+import { parseQuery } from "@/lib/api/parseQuery";
+
+export async function GET(req: NextRequest) {
+  const parsed = parseQuery(req.nextUrl.searchParams, xListQuerySchema);
+  if (!parsed.success) return badRequestFromZod(parsed.error);
+  const result = await listXs(parsed.data);
+  return ok(result);
+}
+```
+
+이 때 `xListQuerySchema`의 숫자 필드는 `z.coerce.number()`로 정의한다 (URLSearchParams가 모두 string이라 coerce가 필요). 자세한 룰: [conventions.md#쿼리-파싱-parsequery](./conventions.md#쿼리-파싱-parsequery)
+
 ### 3-2. `src/app/api/<name>/[id]/route.ts`
 
 ```ts

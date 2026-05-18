@@ -219,14 +219,13 @@
 
 ---
 
-#### `[ ]` B10. API Route 쿼리 파싱 헬퍼 [규모: S]
+#### `[x]` B10. API Route 쿼리 파싱 헬퍼 [규모: S] — 완료 2026-05-18
 
-**현재**
-- products GET이 `sp.get("page") ? Number(...) : undefined`를 손으로 작성
-- 도메인 늘면 매 라우트마다 반복
-
-**권장 액션**
-- `lib/api/parseQuery.ts` — zod schema + URLSearchParams 받아 자동 파싱/검증
+**완료 요약**
+- `src/lib/api/parseQuery.ts` 신설 — `URLSearchParams`를 zod schema로 검증. 빈 문자열(`?page=`)을 absent로 취급해 `default()`가 정상 동작
+- `productListQuerySchema`의 `page/pageSize`를 `z.coerce.number()`로 변경 — URLSearchParams 모든 값이 string이라 coerce 필요
+- `app/api/products/route.ts` GET을 `parseQuery(sp, schema)` 한 줄로 치환 — 손 파싱 5줄 제거
+- `conventions.md`에 'API Route → 쿼리 파싱' 섹션 신설(스키마 coerce 룰 표 포함). `new-domain.md` API Route 템플릿에 필터/페이지 있는 list 분기 추가
 
 ---
 
@@ -338,3 +337,4 @@
 - 2026-05-18 **B7 완료** — `src/lib/api/cache.ts`에 `invalidateListByPrefix` 헬퍼(`prefix` 자체와 `prefix?...`만 매칭, detail 키 제외) + 각 도메인 `client.ts`에 `invalidateX(opts: { detail?: string } = {})` 추가. UI 6곳에서 `mutate` 직접 import 제거. `conventions.md` SWR/폼/삭제 섹션 + `new-domain.md` client.ts 템플릿 & UI 항목 갱신. 4종 검증 통과(35 tests). 부수효과: products의 prefix 매칭이 detail 캐시까지 날리던 미세 버그도 함께 수정.
 - 2026-05-18 **B9 부분 완료** — `src/domains/_shared/mappers.ts` 5종 헬퍼(`toMoney / toMoneyMaybe / fromMoney / toIso / toIsoMaybe`). products/queries 8곳 + products/mutations 3곳 치환, `basePriceString` 로컬 헬퍼 제거. `conventions.md` numeric/timestamp 섹션을 헬퍼 표 + 직접 호출 금지 룰로 재작성 + raw row 반환 조건(numeric 0개) 명문화. `new-domain.md` queries 안내 갱신. brands/categories는 raw row 패턴 유지(numeric 없음). `$inferSelect` 활용은 도메인 더 늘어났을 때 재검토 — 보류.
 - 2026-05-18 **B9 완료 (옵션 B 추가 적용)** — 도메인 폭증 예상 반영해 매핑 함수 + row alias 패턴까지 진행. brands/categories에 `XRow = typeof xs.$inferSelect` + `toX(row): X` 도입 → queries/mutations 모두 raw row 반환 제거(`deletedAt` 노출 차단). products list에 `ProductListRow = Pick<...> & { brandName, thumbnailUrl }` + `toProductListItem` 추출, detail은 children join 복잡도로 inline 유지(예외 명문화). `conventions.md`에 '도메인 매핑 함수' 섹션 신설, `new-domain.md` queries 템플릿 갱신. **drizzle-zod는 향후에도 도입하지 않기로 결정** — 자동 도출이 너무 implicit해서 명시성 우선 컨벤션과 어긋남. 4종 검증 통과(35 tests).
+- 2026-05-18 **B10 완료** — `src/lib/api/parseQuery.ts` 신설(`URLSearchParams` → zod safeParse, 빈 문자열은 absent 취급). `productListQuerySchema`의 `page/pageSize`를 `z.coerce.number()`로 변경. `app/api/products/route.ts` GET이 `parseQuery(sp, schema)` 한 줄로 정리됨. `conventions.md` API Route 섹션에 '쿼리 파싱' 추가(coerce 룰 표) + `new-domain.md`에 필터/페이지 있는 list 분기 템플릿 추가. 다음 도메인부터 list GET이 동일 패턴으로 시작 가능. 4종 검증 통과(35 tests).
