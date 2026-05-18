@@ -82,6 +82,10 @@ npm run test        # vitest (postgres 컨테이너 필요 — db:up)
 
 상세 워크플로: [docs/contributing/workflow.md](docs/contributing/workflow.md)
 
+### 룰 6 — UI는 shadcn 스킬 룰을 따른다
+
+UI 작성/수정 시 `.agents/skills/shadcn/` 의 Critical Rules 적용 — 폼은 `FieldGroup`+`Field`, 아이콘은 `data-icon`, 색은 시맨틱 토큰(`bg-primary`/`text-muted-foreground`), 간격은 `gap-*`. 새 컴포넌트는 `npx shadcn@latest docs <name>` 으로 최신 API 확인.
+
 ---
 
 ## 3. 자주 쓰는 명령
