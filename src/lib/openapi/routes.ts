@@ -2,3 +2,4 @@
 // Add new domain registrations here as they are created.
 import "@/domains/brands/openapi";
 import "@/domains/categories/openapi";
+import "@/domains/products/openapi";
