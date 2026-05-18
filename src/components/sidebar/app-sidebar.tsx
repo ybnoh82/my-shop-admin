@@ -9,6 +9,7 @@ import {
   FrameIcon,
   LifeBuoyIcon,
   MapIcon,
+  PackageIcon,
   PieChartIcon,
   SendIcon,
   Settings2Icon,
@@ -38,6 +39,26 @@ const data = {
     avatar: "/avatars/vinirooo.png",
   },
   navMain: [
+    {
+      title: "카탈로그",
+      url: "#",
+      icon: <PackageIcon />,
+      isActive: true,
+      items: [
+        {
+          title: "상품",
+          url: "/products",
+        },
+        {
+          title: "카테고리",
+          url: "/categories",
+        },
+        {
+          title: "브랜드",
+          url: "/brands",
+        },
+      ],
+    },
     {
       title: "Playground",
       url: "#",

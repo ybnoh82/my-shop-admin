@@ -230,7 +230,9 @@ export default function FormExamplePage() {
                   </Field>
                   <Field orientation="horizontal">
                     <RadioGroupItem value="enterprise" id="plan-enterprise" />
-                    <FieldLabel htmlFor="plan-enterprise">Enterprise</FieldLabel>
+                    <FieldLabel htmlFor="plan-enterprise">
+                      Enterprise
+                    </FieldLabel>
                   </Field>
                 </RadioGroup>
                 {fieldState.invalid && (

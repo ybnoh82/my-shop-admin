@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { DarkModeProvider } from "@/components/dark-mode/dark-mode-provider";
 import { DarkModeToggle } from "@/components/dark-mode/dark-mode-toggle";
+import { SwrProvider } from "@/components/swr-provider";
 
 import { gmarket, pretendard } from "@/fonts";
 
@@ -40,11 +41,13 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <div>{children}</div>
-            <div className="fixed right-4 bottom-4">
-              <DarkModeToggle />
-            </div>
-            <Toaster />
+            <SwrProvider>
+              <div>{children}</div>
+              <div className="fixed right-4 bottom-4">
+                <DarkModeToggle />
+              </div>
+              <Toaster />
+            </SwrProvider>
           </DarkModeProvider>
         </TooltipProvider>
       </body>
