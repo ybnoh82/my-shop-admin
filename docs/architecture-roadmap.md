@@ -39,7 +39,7 @@
 
 ### 🟥 필수 — 도메인이 더 늘어나기 전에 (3개 → 5개 사이에) 해야 비용 폭발 안 함
 
-#### `[ ]` B1. AGENTS.md / 컨벤션 문서 보강 [규모: S, 의존: 없음]
+#### `[x]` B1. AGENTS.md / 컨벤션 문서 보강 [규모: S, 의존: 없음] — 완료 2026-05-18
 
 **현재**
 - `AGENTS.md`는 4줄("Next.js 16이라 docs 읽어라")
@@ -329,4 +329,4 @@
 
 ## 작업 로그 (항목 완료 시 여기 기록)
 
-> 예: `- 2026-05-20 B1 완료 — AGENTS.md 컨벤션 체크리스트화, docs/contributing/new-domain.md 신설`
+- 2026-05-18 **B1 완료** — `AGENTS.md` 전면 개정(진입점 + 5룰 + 가이드 문서 인덱스). `docs/contributing/` 신설 — `architecture.md`(레이어/디렉토리/DB/OpenAPI), `conventions.md`(응답 규약/DomainError/zod/numeric/SWR/폼), `new-domain.md`(5-파일 체크리스트), `workflow.md`(typecheck/lint/format, 시나리오, 커밋). 메모리에 분산되어 있던 컨벤션을 전부 레포 문서로 이관 — 메모리 의존성 제거.
