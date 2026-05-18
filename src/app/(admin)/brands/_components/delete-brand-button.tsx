@@ -4,7 +4,6 @@ import { useTransition } from "react";
 
 import { Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
-import { mutate } from "swr";
 
 import {
   AlertDialog,
@@ -19,7 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-import { brandKeys, deleteBrand } from "@/domains/brands/client";
+import { deleteBrand, invalidateBrands } from "@/domains/brands/client";
 import { ApiClientError } from "@/lib/api/fetcher";
 
 export function DeleteBrandButton({ id, name }: { id: string; name: string }) {
@@ -37,7 +36,7 @@ export function DeleteBrandButton({ id, name }: { id: string; name: string }) {
         );
         return;
       }
-      await mutate(brandKeys.list);
+      await invalidateBrands();
       toast.success(`'${name}' 브랜드를 삭제했습니다.`);
     });
   };

@@ -1,3 +1,5 @@
+import { mutate } from "swr";
+
 import { apiSend } from "@/lib/api/fetcher";
 
 import type { Brand, BrandInput } from "./schema";
@@ -15,3 +17,8 @@ export const updateBrand = (id: string, input: BrandInput) =>
 
 export const deleteBrand = (id: string) =>
   apiSend<null>(brandKeys.detail(id), "DELETE");
+
+export async function invalidateBrands(opts: { detail?: string } = {}) {
+  await mutate(brandKeys.list);
+  if (opts.detail) await mutate(brandKeys.detail(opts.detail));
+}

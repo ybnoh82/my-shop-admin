@@ -4,7 +4,6 @@ import { useTransition } from "react";
 
 import { Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
-import { mutate } from "swr";
 
 import {
   AlertDialog,
@@ -19,7 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-import { deleteProduct, productKeys } from "@/domains/products/client";
+import { deleteProduct, invalidateProducts } from "@/domains/products/client";
 import { ApiClientError } from "@/lib/api/fetcher";
 
 export function DeleteProductButton({
@@ -43,13 +42,7 @@ export function DeleteProductButton({
         );
         return;
       }
-      // 목록의 모든 페이지 변형을 무효화 (key prefix로 매칭)
-      await mutate(
-        (key) =>
-          typeof key === "string" && key.startsWith(productKeys.listPrefix),
-        undefined,
-        { revalidate: true },
-      );
+      await invalidateProducts();
       toast.success(`'${name}' 상품을 삭제했습니다.`);
     });
   };

@@ -1,3 +1,5 @@
+import { mutate } from "swr";
+
 import { apiSend } from "@/lib/api/fetcher";
 
 import type { Category, CategoryInput } from "./schema";
@@ -15,3 +17,8 @@ export const updateCategory = (id: string, input: CategoryInput) =>
 
 export const deleteCategory = (id: string) =>
   apiSend<null>(categoryKeys.detail(id), "DELETE");
+
+export async function invalidateCategories(opts: { detail?: string } = {}) {
+  await mutate(categoryKeys.list);
+  if (opts.detail) await mutate(categoryKeys.detail(opts.detail));
+}

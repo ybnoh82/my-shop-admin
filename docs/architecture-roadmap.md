@@ -177,16 +177,13 @@
 
 ### 🟧 중요 — 다음 도메인 1~2개 추가하기 전에는 정리
 
-#### `[ ]` B7. SWR 캐시 무효화 룰 통일 [규모: S]
+#### `[x]` B7. SWR 캐시 무효화 룰 통일 [규모: S] — 완료 2026-05-18
 
-**현재**
-- brands/categories: `mutate(list)` + `mutate(detail)` 명시
-- products: prefix 매칭 함수형 mutate (필터별 캐시 전부)
-- 표준 미정
-
-**권장 액션**
-- `client.ts`에 `invalidate(opts)` 헬퍼 박고 도메인별로 통일
-- 룰을 `AGENTS.md`에 명문화: 단순 list = 명시 mutate, 필터 있는 list = prefix 매칭
+**완료 요약**
+- `src/lib/api/cache.ts` 신설 — `invalidateListByPrefix(prefix)` 헬퍼. `prefix` 자체와 `prefix?...` 만 매칭(detail 키 제외) → products의 prefix 매칭이 부수효과로 detail 캐시까지 날리던 문제도 동시 수정
+- 각 `domains/<x>/client.ts`가 `invalidateX(opts: { detail?: string } = {})` export — list 무효화 방식(단순 mutate vs prefix 매칭)을 도메인 내부에 캡슐화
+- UI 6곳(brand-form / delete-brand-button / category-form / delete-category-button / product-form / delete-product-button)에서 `mutate` 직접 import 제거 → `invalidateX(...)`만 호출
+- 컨벤션 문서화: `conventions.md` SWR 섹션 + 폼/삭제 표준 형태, `new-domain.md` client.ts 템플릿 + UI 폼 항목 갱신
 
 ---
 
@@ -331,3 +328,4 @@
 - 2026-05-18 **B2 절충 룰 적용** — `queries` 테스트 정책을 "단순 read만 제외, **복잡한 필터/페이지 list는 contract에 흡수**"로 명문화. `tests/contract/products.test.ts`에 `listProducts` 필터(q/status/brandId) + 페이지네이션 케이스 1개 추가 (테스트 35개). `workflow.md`에 절충 룰 섹션 + `new-domain.md` 사전 결정 항목에 안내 추가. 별도 `queries.test.ts` 파일은 만들지 않음 (테스트 파일 수 폭증 방지).
 - 2026-05-18 **B8 완료** — `nuqs` 도입(`NuqsAdapter` 설치). products 목록 필터(`q/status/brandId/page`)를 `useQueryStates`로 URL 동기화. 옵션 `history: "push"` + `clearOnDefault: true`로 잡음 제거 + 히스토리 복원 가능. `conventions.md`에 'URL 상태 동기화 (nuqs)' 섹션 추가 + `new-domain.md` 어드민 UI 항목에 안내. 검색어 입력 버퍼만 `useState` 유지(매 키 입력으로 URL 갱신하지 않기 위해).
 - 2026-05-18 **CI 도입 보류 (사용자 결정)** — 어드민 기능 일정 수준 완성 후 GitHub Actions 도입 예정. `.github/workflows/ci.yml` 신설했다가 즉시 삭제. `workflow.md`의 CI 섹션은 "추후 도입 예정" 표기로 변경. 그 전까지는 로컬에서 `npm run test` 수동 실행.
+- 2026-05-18 **B7 완료** — `src/lib/api/cache.ts`에 `invalidateListByPrefix` 헬퍼(`prefix` 자체와 `prefix?...`만 매칭, detail 키 제외) + 각 도메인 `client.ts`에 `invalidateX(opts: { detail?: string } = {})` 추가. UI 6곳에서 `mutate` 직접 import 제거. `conventions.md` SWR/폼/삭제 섹션 + `new-domain.md` client.ts 템플릿 & UI 항목 갱신. 4종 검증 통과(35 tests). 부수효과: products의 prefix 매칭이 detail 캐시까지 날리던 미세 버그도 함께 수정.

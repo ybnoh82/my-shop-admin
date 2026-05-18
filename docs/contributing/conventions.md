@@ -231,18 +231,40 @@ export const xKeys = {
 };
 ```
 
-### 무효화 규칙
+### 무효화 헬퍼
 
-- **단순 list (필터 없음)** — `await mutate(xKeys.list)` + (수정 시) `await mutate(xKeys.detail(id))`
-- **필터 있는 list (쿼리스트링 포함)** — prefix 매칭 함수형 mutate로 모든 필터 조합 캐시까지 무효화:
+UI에서 `mutate`를 직접 호출하지 않는다. 각 도메인 `client.ts`가 자신을 어떻게 무효화하는지 `invalidateX(opts)` 함수로 캡슐화하고, UI는 그것만 호출한다.
 
 ```ts
-await mutate(
-  (key) => typeof key === "string" && key.startsWith(xKeys.listPrefix),
-  undefined,
-  { revalidate: true },
-);
+// 호출부 (form / delete 버튼)
+await invalidateBrands();                    // 생성/삭제 후 — list만
+await invalidateBrands({ detail: id });      // 수정 후 — list + detail
 ```
+
+도메인별 구현:
+
+```ts
+// 단순 list (필터 없음) — brands / categories
+export async function invalidateBrands(opts: { detail?: string } = {}) {
+  await mutate(brandKeys.list);
+  if (opts.detail) await mutate(brandKeys.detail(opts.detail));
+}
+
+// 필터 있는 list — products
+export async function invalidateProducts(opts: { detail?: string } = {}) {
+  await invalidateListByPrefix(productKeys.listPrefix);
+  if (opts.detail) await mutate(productKeys.detail(opts.detail));
+}
+```
+
+`invalidateListByPrefix`(`src/lib/api/cache.ts`)는 `prefix` 자체와 `prefix?...` 만 매칭한다. detail 키(`prefix/<id>`)는 매칭하지 않으므로 detail 캐시를 부수효과로 날리지 않는다.
+
+### 룰
+
+- **UI에서 `import { mutate } from "swr"` 금지** — 도메인의 `invalidateX(opts)`만 사용
+- 단순 list 도메인은 `mutate(keys.list)` 직접 호출로 구성
+- 필터 있는 list 도메인은 `invalidateListByPrefix(keys.listPrefix)` 사용
+- 시그니처는 `(opts: { detail?: string } = {})`로 통일 — `detail`이 있으면 detail 캐시도 같이 무효화
 
 ---
 
@@ -358,8 +380,7 @@ const onSubmit = form.handleSubmit((values) => {
       );
       return;
     }
-    await mutate(xKeys.list);
-    if (mode === "edit") await mutate(xKeys.detail(id));
+    await invalidateX(mode === "edit" ? { detail: id } : {});
     toast.success(mode === "create" ? "등록했습니다." : "수정했습니다.");
     router.push("/x");
   });
@@ -379,7 +400,7 @@ const onSubmit = form.handleSubmit((values) => {
 `_components/delete-x-button.tsx` 표준 형태:
 - `AlertDialog` + `AlertDialogTrigger` (휴지통 아이콘 ghost Button)
 - `useTransition`으로 pending 표시
-- 확인 시 `deleteX(id)` 호출 → 실패 toast / 성공 toast + `mutate(list)`
+- 확인 시 `deleteX(id)` 호출 → 실패 toast / 성공 toast + `invalidateX()`
 - 다이얼로그 메시지는 사용자가 무엇이 어떻게 삭제되는지 명확히 알 수 있게
 
 ---

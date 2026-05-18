@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import useSWR, { mutate } from "swr";
+import useSWR from "swr";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +29,7 @@ import { Switch } from "@/components/ui/switch";
 import {
   categoryKeys,
   createCategory,
+  invalidateCategories,
   updateCategory,
 } from "@/domains/categories/client";
 import {
@@ -82,8 +83,7 @@ export function CategoryForm({ mode, categoryId, defaultValues }: Props) {
         return;
       }
 
-      await mutate(categoryKeys.list);
-      if (mode === "edit") await mutate(categoryKeys.detail(categoryId));
+      await invalidateCategories(mode === "edit" ? { detail: categoryId } : {});
 
       toast.success(
         mode === "create"

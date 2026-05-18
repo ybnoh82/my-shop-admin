@@ -11,7 +11,7 @@
 - [ ] 도메인 이름 (영문 복수, kebab-case 가능 — 예: `orders`, `coupons`)
 - [ ] 자식 컬렉션이 있는가? (예: products는 images/optionGroups/variants 가짐 → 트랜잭션 필요)
 - [ ] 트리 구조인가? (예: categories — depth/path 비정규화 필요)
-- [ ] 페이지네이션/필터가 필요한 list인가? (예: products — 필터 쿼리스트링 + prefix 매칭 mutate 사용) → **있으면 contract 테스트에 필터/페이지 케이스 1~2개 추가** ([workflow.md#복잡한-read는-contract에-포함-절충-룰](./workflow.md#복잡한-read는-contract에-포함-절충-룰))
+- [ ] 페이지네이션/필터가 필요한 list인가? (예: products — 필터 쿼리스트링 + `invalidateListByPrefix` 사용) → **있으면 contract 테스트에 필터/페이지 케이스 1~2개 추가** ([workflow.md#복잡한-read는-contract에-포함-절충-룰](./workflow.md#복잡한-read는-contract에-포함-절충-룰))
 - [ ] **다른 도메인과의 협력이 필요한가?** 필요하면 `src/services/<usecase>.ts` 에 워크플로를 두고 mutations은 단일 도메인 룰만 유지 (자세한 분기 룰: [conventions.md#service-레이어-도메인-협력](./conventions.md#service-레이어-도메인-협력))
 - [ ] 1차 스코프에서 제외할 항목 명시 (이미지 업로드, 권한 등)
 
@@ -287,6 +287,8 @@ registry.registerPath({
 ### 2-5. `client.ts` (클라이언트 호출 헬퍼)
 
 ```ts
+import { mutate } from "swr";
+
 import { apiSend } from "@/lib/api/fetcher";
 
 import type { X, XInput } from "./schema";
@@ -304,9 +306,14 @@ export const updateX = (id: string, input: XInput) =>
 
 export const deleteX = (id: string) =>
   apiSend<null>(xKeys.detail(id), "DELETE");
+
+export async function invalidateX(opts: { detail?: string } = {}) {
+  await mutate(xKeys.list);
+  if (opts.detail) await mutate(xKeys.detail(opts.detail));
+}
 ```
 
-필터 쿼리스트링이 있는 list라면 [conventions.md#swr-캐시-키--무효화](./conventions.md#swr-캐시-키--무효화) 참조.
+필터 쿼리스트링이 있는 list라면 `listPrefix`와 `invalidateListByPrefix`를 사용한다. 자세한 패턴: [conventions.md#swr-캐시-키--무효화](./conventions.md#swr-캐시-키--무효화).
 
 ---
 
@@ -428,7 +435,7 @@ src/app/(admin)/<name>/
 - 등록 페이지: `<XForm mode="create" defaultValues={...} />`
 - 수정 페이지: `useSWR(xKeys.detail(id))` → Skeleton → `<XForm mode="edit" xId={data.id} defaultValues={...} />`
 - 폼: `useForm({ resolver: zodResolver(xInputSchema), defaultValues, mode: "onChange" })` + `Controller`
-- 제출 후 `mutate(xKeys.list)` + (수정 시) `mutate(xKeys.detail(id))` + toast + `router.push("/x")`
+- 제출/삭제 후 `await invalidateX(mode === "edit" ? { detail: id } : {})` + toast + `router.push("/x")` (`mutate` 직접 import 금지)
 
 상세 패턴은 [conventions.md#react-hook-form-폼-패턴](./conventions.md#react-hook-form-폼-패턴) 참조.
 

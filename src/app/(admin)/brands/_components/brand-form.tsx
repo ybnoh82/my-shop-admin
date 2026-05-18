@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { mutate } from "swr";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +19,11 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
-import { brandKeys, createBrand, updateBrand } from "@/domains/brands/client";
+import {
+  createBrand,
+  invalidateBrands,
+  updateBrand,
+} from "@/domains/brands/client";
 import { type BrandInput, brandInputSchema } from "@/domains/brands/schema";
 import { ApiClientError } from "@/lib/api/fetcher";
 
@@ -55,10 +58,9 @@ export function BrandForm({ mode, brandId, defaultValues }: Props) {
         return;
       }
 
-      await mutate(brandKeys.list);
-      if (mode === "edit" && brandId) {
-        await mutate(brandKeys.detail(brandId));
-      }
+      await invalidateBrands(
+        mode === "edit" && brandId ? { detail: brandId } : {},
+      );
 
       toast.success(
         mode === "create" ? "브랜드를 등록했습니다." : "브랜드를 수정했습니다.",

@@ -4,7 +4,6 @@ import { useTransition } from "react";
 
 import { Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
-import { mutate } from "swr";
 
 import {
   AlertDialog,
@@ -19,7 +18,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-import { categoryKeys, deleteCategory } from "@/domains/categories/client";
+import {
+  deleteCategory,
+  invalidateCategories,
+} from "@/domains/categories/client";
 import { ApiClientError } from "@/lib/api/fetcher";
 
 export function DeleteCategoryButton({
@@ -43,7 +45,7 @@ export function DeleteCategoryButton({
         );
         return;
       }
-      await mutate(categoryKeys.list);
+      await invalidateCategories();
       toast.success(`'${name}' 카테고리를 삭제했습니다.`);
     });
   };

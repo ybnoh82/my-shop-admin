@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { mutate } from "swr";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup } from "@/components/ui/field";
@@ -14,7 +13,7 @@ import { Separator } from "@/components/ui/separator";
 
 import {
   createProduct,
-  productKeys,
+  invalidateProducts,
   updateProduct,
 } from "@/domains/products/client";
 import {
@@ -59,13 +58,7 @@ export function ProductForm({ mode, productId, defaultValues }: Props) {
         return;
       }
 
-      await mutate(
-        (key) =>
-          typeof key === "string" && key.startsWith(productKeys.listPrefix),
-        undefined,
-        { revalidate: true },
-      );
-      if (mode === "edit") await mutate(productKeys.detail(productId));
+      await invalidateProducts(mode === "edit" ? { detail: productId } : {});
 
       toast.success(
         mode === "create" ? "상품을 등록했습니다." : "상품을 수정했습니다.",

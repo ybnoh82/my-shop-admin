@@ -1,3 +1,6 @@
+import { mutate } from "swr";
+
+import { invalidateListByPrefix } from "@/lib/api/cache";
 import { apiSend } from "@/lib/api/fetcher";
 
 import type {
@@ -30,5 +33,10 @@ export const updateProduct = (id: string, input: ProductInput) =>
 
 export const deleteProduct = (id: string) =>
   apiSend<null>(productKeys.detail(id), "DELETE");
+
+export async function invalidateProducts(opts: { detail?: string } = {}) {
+  await invalidateListByPrefix(productKeys.listPrefix);
+  if (opts.detail) await mutate(productKeys.detail(opts.detail));
+}
 
 export type { ProductDetail, ProductInput, ProductListResponse };
