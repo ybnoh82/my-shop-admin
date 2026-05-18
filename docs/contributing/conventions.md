@@ -147,9 +147,75 @@ createdAt: toIso(row.createdAt),
 updatedAt: toIso(row.updatedAt),
 ```
 
-### raw row 반환의 경우
+---
 
-도메인에 numeric 컬럼이 **하나도 없으면** `db.select().from(x)` 결과를 그대로 반환해도 된다(예: brands, categories). Next.js `Response.json()`이 `Date`를 자동으로 ISO로 직렬화하기 때문. 단, **하나라도 numeric이 들어오는 순간 명시 매핑으로 전환**해야 한다 — 그 시점에 `_shared/mappers.ts` 헬퍼만 쓴다.
+## 도메인 매핑 함수 (queries → 응답 타입)
+
+**모든 queries/mutations는 raw drizzle row를 직접 반환하지 않는다.** 각 도메인은 row → 응답 타입 매핑 함수 `toX(row): X`를 `queries.ts`에 두고, 모든 반환 경로가 그 함수를 거치게 한다.
+
+### 이유
+
+- raw row 반환 시 `deletedAt` 같은 내부 컬럼이 응답에 노출됨
+- DB 컬럼 추가 시 매핑이 어디서 빠졌는지 한 곳에서 보기 어려움
+- 도메인마다 변환 방식이 다르게 자라기 쉬움
+
+### 표준 형태
+
+```ts
+// domains/brands/queries.ts
+import type { brands } from "@/lib/db/schema";
+import { toIso } from "../_shared/mappers";
+import type { Brand } from "./schema";
+
+export type BrandRow = typeof brands.$inferSelect;
+
+export function toBrand(row: BrandRow): Brand {
+  return {
+    id: row.id,
+    name: row.name,
+    // ... 응답 타입의 모든 필드를 명시
+    createdAt: toIso(row.createdAt),
+    updatedAt: toIso(row.updatedAt),
+    // deletedAt 의도적으로 제외
+  };
+}
+
+export async function listBrands(): Promise<Brand[]> {
+  const rows = await db.select().from(brands).where(isNull(brands.deletedAt));
+  return rows.map(toBrand);
+}
+```
+
+`mutations.ts`도 동일하게 사용:
+
+```ts
+import { toBrand } from "./queries";
+
+export async function createBrand(input: BrandInput): Promise<Brand> {
+  const [row] = await db.insert(brands).values(...).returning();
+  return toBrand(row);  // raw row 그대로 반환 금지
+}
+```
+
+### join/sql 컬럼이 섞인 list
+
+`db.select({...})`로 컬럼을 선택하는 list는 row 모양이 `$inferSelect`와 다르므로 별도 타입을 구성한다:
+
+```ts
+type ProductListRow = Pick<
+  typeof products.$inferSelect,
+  "id" | "name" | "basePrice" | "createdAt" | "updatedAt"
+> & {
+  brandName: string | null;
+  thumbnailUrl: string | null;  // sql 서브쿼리
+};
+
+function toProductListItem(r: ProductListRow): ProductListItem { ... }
+```
+
+### detail이 children join을 포함하는 경우
+
+products의 `getProductDetail`처럼 children(images/optionGroups/variants 등)을 with-relation으로 들고 오고 정렬·재구성이 섞이는 경우, **매핑 함수로 빼지 말고 inline 매핑을 유지**한다. 함수로 빼면 children 변환 로직이 한 단계 더 멀어져 가독성이 떨어진다. 이 예외는 명시적으로 둔다.
 
 ---
 

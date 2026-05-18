@@ -119,21 +119,38 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { xs } from "@/lib/db/schema";
 
-export async function listXs() {
-  return db
+import { toIso } from "../_shared/mappers";
+import type { X } from "./schema";
+
+export type XRow = typeof xs.$inferSelect;
+
+export function toX(row: XRow): X {
+  return {
+    id: row.id,
+    name: row.name,
+    // ... 응답 타입의 모든 필드를 명시
+    createdAt: toIso(row.createdAt),
+    updatedAt: toIso(row.updatedAt),
+    // deletedAt 의도적으로 제외
+  };
+}
+
+export async function listXs(): Promise<X[]> {
+  const rows = await db
     .select()
     .from(xs)
     .where(isNull(xs.deletedAt))
     .orderBy(asc(xs.sortOrder), asc(xs.name));
+  return rows.map(toX);
 }
 
-export async function getXById(id: string) {
+export async function getXById(id: string): Promise<X | null> {
   const rows = await db
     .select()
     .from(xs)
     .where(and(eq(xs.id, id), isNull(xs.deletedAt)))
     .limit(1);
-  return rows[0] ?? null;
+  return rows[0] ? toX(rows[0]) : null;
 }
 
 export async function findXBySlug(slug: string, excludeId?: string) {
@@ -152,8 +169,8 @@ export async function findXBySlug(slug: string, excludeId?: string) {
 **필수**:
 - 모든 where 절에 `isNull(<table>.deletedAt)`
 - 페이지네이션이 있다면 `limit/offset` + 별도 `count(*)::int` 쿼리
-
-numeric 컬럼이 있거나 응답 shape이 raw row와 다른 경우, **반드시 `src/domains/_shared/mappers.ts` 헬퍼만 사용**한다 (`Number()` / `toFixed()` / `toISOString()` 직접 호출 금지). 자세한 룰: [conventions.md#numeric--timestamp-매핑](./conventions.md#numeric--timestamp-매핑).
+- **raw drizzle row 직접 반환 금지** — 반드시 `toX(row)` 매핑 함수를 거친다. 자세한 룰: [conventions.md#도메인-매핑-함수-queries--응답-타입](./conventions.md#도메인-매핑-함수-queries--응답-타입)
+- numeric/timestamp 변환은 `src/domains/_shared/mappers.ts` 헬퍼만 사용 (`Number()` / `toFixed()` / `toISOString()` 직접 호출 금지)
 
 ### 2-3. `mutations.ts` (쓰기)
 

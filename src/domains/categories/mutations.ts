@@ -8,8 +8,9 @@ import {
   findCategoryBySlugUnderParent,
   getCategoryById,
   hasActiveChildren,
+  toCategory,
 } from "./queries";
-import { type CategoryInput, normalizeParentId } from "./schema";
+import { type Category, type CategoryInput, normalizeParentId } from "./schema";
 
 function computePosition(
   parent: { depth: number; path: string } | null,
@@ -21,7 +22,7 @@ function computePosition(
   return { depth: 0, path: `/${slug}` };
 }
 
-export async function createCategory(input: CategoryInput) {
+export async function createCategory(input: CategoryInput): Promise<Category> {
   const parentId = normalizeParentId(input);
 
   const parent = parentId ? await getCategoryById(parentId) : null;
@@ -55,10 +56,13 @@ export async function createCategory(input: CategoryInput) {
       sortOrder: input.sortOrder,
     })
     .returning();
-  return row;
+  return toCategory(row);
 }
 
-export async function updateCategory(id: string, input: CategoryInput) {
+export async function updateCategory(
+  id: string,
+  input: CategoryInput,
+): Promise<Category> {
   const current = await getCategoryById(id);
   if (!current) {
     throw new DomainError(404, "not_found", "카테고리를 찾을 수 없습니다.");

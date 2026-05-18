@@ -4,10 +4,10 @@ import { db } from "@/lib/db";
 import { brands } from "@/lib/db/schema";
 import { DomainError } from "@/lib/errors";
 
-import { findBrandBySlug } from "./queries";
-import { type BrandInput, toBrandPersistence } from "./schema";
+import { findBrandBySlug, toBrand } from "./queries";
+import { type Brand, type BrandInput, toBrandPersistence } from "./schema";
 
-export async function createBrand(input: BrandInput) {
+export async function createBrand(input: BrandInput): Promise<Brand> {
   if (await findBrandBySlug(input.slug)) {
     throw new DomainError(
       409,
@@ -20,10 +20,13 @@ export async function createBrand(input: BrandInput) {
     .insert(brands)
     .values(toBrandPersistence(input))
     .returning();
-  return row;
+  return toBrand(row);
 }
 
-export async function updateBrand(id: string, input: BrandInput) {
+export async function updateBrand(
+  id: string,
+  input: BrandInput,
+): Promise<Brand> {
   if (await findBrandBySlug(input.slug, id)) {
     throw new DomainError(
       409,
@@ -41,7 +44,7 @@ export async function updateBrand(id: string, input: BrandInput) {
   if (!row) {
     throw new DomainError(404, "not_found", "브랜드를 찾을 수 없습니다.");
   }
-  return row;
+  return toBrand(row);
 }
 
 export async function softDeleteBrand(id: string) {

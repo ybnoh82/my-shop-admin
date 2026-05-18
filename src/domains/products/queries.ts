@@ -11,6 +11,40 @@ import type {
   ProductListResponse,
 } from "./schema";
 
+type ProductListRow = Pick<
+  typeof products.$inferSelect,
+  | "id"
+  | "brandId"
+  | "name"
+  | "slug"
+  | "status"
+  | "basePrice"
+  | "stock"
+  | "isFeatured"
+  | "createdAt"
+  | "updatedAt"
+> & {
+  brandName: string | null;
+  thumbnailUrl: string | null;
+};
+
+function toProductListItem(r: ProductListRow): ProductListItem {
+  return {
+    id: r.id,
+    brandId: r.brandId,
+    brandName: r.brandName,
+    name: r.name,
+    slug: r.slug,
+    status: r.status as ProductListItem["status"],
+    basePrice: toMoney(r.basePrice),
+    stock: r.stock,
+    isFeatured: r.isFeatured,
+    thumbnailUrl: r.thumbnailUrl,
+    createdAt: toIso(r.createdAt),
+    updatedAt: toIso(r.updatedAt),
+  };
+}
+
 export async function listProducts(
   q: ProductListQuery,
 ): Promise<ProductListResponse> {
@@ -54,20 +88,7 @@ export async function listProducts(
     .from(products)
     .where(whereClause);
 
-  const items: ProductListItem[] = rows.map((r) => ({
-    id: r.id,
-    brandId: r.brandId,
-    brandName: r.brandName,
-    name: r.name,
-    slug: r.slug,
-    status: r.status as ProductListItem["status"],
-    basePrice: toMoney(r.basePrice),
-    stock: r.stock,
-    isFeatured: r.isFeatured,
-    thumbnailUrl: r.thumbnailUrl,
-    createdAt: toIso(r.createdAt),
-    updatedAt: toIso(r.updatedAt),
-  }));
+  const items = rows.map(toProductListItem);
 
   return { items, total, page: q.page, pageSize: q.pageSize };
 }

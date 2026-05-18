@@ -197,17 +197,25 @@
 
 ---
 
-#### `[x]` B9. 타입 자동 도출 강화 [규모: S] — 부분 완료 2026-05-18 (매핑 헬퍼 추출 + 컨벤션 명문화, `$inferSelect` 도입은 보류)
+#### `[x]` B9. 타입 자동 도출 강화 [규모: S] — 완료 2026-05-18 (옵션 B: 매핑 함수 + row alias)
 
-**완료 요약**
-- `src/domains/_shared/mappers.ts` 신설 — `toMoney / toMoneyMaybe / fromMoney / toIso / toIsoMaybe` 5종
-- products/queries.ts 매핑 8곳 + products/mutations.ts numeric 입력 3곳을 헬퍼로 치환. `basePriceString` 로컬 헬퍼 제거 → `fromMoney`로 통일
-- `conventions.md` numeric/timestamp 섹션 — 헬퍼 표 + "직접 호출 금지" 룰 + raw row 반환 가능 조건(numeric 0개) 명문화
-- `new-domain.md` queries 섹션 안내 갱신
-- brands/categories는 numeric 없음 → raw row 반환 유지 (Next.js JSON 직렬화가 Date 처리)
+**완료 요약 (2단계로 진행)**
 
-**보류**
-- `$inferSelect` / `$inferInsert` 활용으로 row 타입을 더 강하게 도출하는 작업은 별도 안건. 현재 도메인 3개 규모에선 헬퍼 추출만으로 누락 위험 충분히 완화됨. 도메인이 더 늘었을 때 재검토.
+1단계 — 매핑 헬퍼 추출:
+- `src/domains/_shared/mappers.ts` — `toMoney / toMoneyMaybe / fromMoney / toIso / toIsoMaybe` 5종
+- products/queries 8곳 + products/mutations 3곳을 헬퍼로 치환. `basePriceString` 로컬 헬퍼 제거
+
+2단계 — 도메인 매핑 함수 + row alias:
+- brands: `BrandRow = typeof brands.$inferSelect` + `toBrand(row): Brand`. listBrands/getBrandById/createBrand/updateBrand 모두 `toBrand` 거치도록. `deletedAt` 응답 노출 차단
+- categories: 동일 패턴 — `toCategory`. listCategories/getCategoryById/listDescendants + mutations
+- products list: `ProductListRow = Pick<$inferSelect, ...> & { brandName, thumbnailUrl }` + `toProductListItem` (sql 서브쿼리 컬럼 명시)
+- products detail (`getProductDetail`): children join + variants 재정렬이 섞여 inline 매핑 유지 — 컨벤션에 예외로 명문화
+- `conventions.md` '도메인 매핑 함수' 섹션 신설 — raw row 반환 금지 + join/sql 컬럼이 섞인 list 패턴 + detail 예외
+- `new-domain.md` queries 템플릿을 매핑 함수 포함 형태로 갱신
+
+**결정: drizzle-zod 도입은 향후에도 고려하지 않음**
+- 사유: 자동 도출이 너무 implicit. 도메인의 응답 shape이 코드에서 한눈에 안 보이는 게 우리 컨벤션 방향과 어긋남(`@/lib/zod` 단일 진입점, input/output 분리 등 명시성 우선 패턴).
+- 재검토 트리거: 없음. 도메인이 폭증해도 매핑 함수 패턴(옵션 B)으로 처리. 응답 zod 자동 생성이 필요해지면 그때 다시 논의 — 다만 지금 시점의 판단은 "명시성 > 자동화".
 
 ---
 
@@ -329,3 +337,4 @@
 - 2026-05-18 **CI 도입 보류 (사용자 결정)** — 어드민 기능 일정 수준 완성 후 GitHub Actions 도입 예정. `.github/workflows/ci.yml` 신설했다가 즉시 삭제. `workflow.md`의 CI 섹션은 "추후 도입 예정" 표기로 변경. 그 전까지는 로컬에서 `npm run test` 수동 실행.
 - 2026-05-18 **B7 완료** — `src/lib/api/cache.ts`에 `invalidateListByPrefix` 헬퍼(`prefix` 자체와 `prefix?...`만 매칭, detail 키 제외) + 각 도메인 `client.ts`에 `invalidateX(opts: { detail?: string } = {})` 추가. UI 6곳에서 `mutate` 직접 import 제거. `conventions.md` SWR/폼/삭제 섹션 + `new-domain.md` client.ts 템플릿 & UI 항목 갱신. 4종 검증 통과(35 tests). 부수효과: products의 prefix 매칭이 detail 캐시까지 날리던 미세 버그도 함께 수정.
 - 2026-05-18 **B9 부분 완료** — `src/domains/_shared/mappers.ts` 5종 헬퍼(`toMoney / toMoneyMaybe / fromMoney / toIso / toIsoMaybe`). products/queries 8곳 + products/mutations 3곳 치환, `basePriceString` 로컬 헬퍼 제거. `conventions.md` numeric/timestamp 섹션을 헬퍼 표 + 직접 호출 금지 룰로 재작성 + raw row 반환 조건(numeric 0개) 명문화. `new-domain.md` queries 안내 갱신. brands/categories는 raw row 패턴 유지(numeric 없음). `$inferSelect` 활용은 도메인 더 늘어났을 때 재검토 — 보류.
+- 2026-05-18 **B9 완료 (옵션 B 추가 적용)** — 도메인 폭증 예상 반영해 매핑 함수 + row alias 패턴까지 진행. brands/categories에 `XRow = typeof xs.$inferSelect` + `toX(row): X` 도입 → queries/mutations 모두 raw row 반환 제거(`deletedAt` 노출 차단). products list에 `ProductListRow = Pick<...> & { brandName, thumbnailUrl }` + `toProductListItem` 추출, detail은 children join 복잡도로 inline 유지(예외 명문화). `conventions.md`에 '도메인 매핑 함수' 섹션 신설, `new-domain.md` queries 템플릿 갱신. **drizzle-zod는 향후에도 도입하지 않기로 결정** — 자동 도출이 너무 implicit해서 명시성 우선 컨벤션과 어긋남. 4종 검증 통과(35 tests).
