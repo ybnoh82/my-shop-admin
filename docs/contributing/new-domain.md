@@ -11,7 +11,7 @@
 - [ ] 도메인 이름 (영문 복수, kebab-case 가능 — 예: `orders`, `coupons`)
 - [ ] 자식 컬렉션이 있는가? (예: products는 images/optionGroups/variants 가짐 → 트랜잭션 필요)
 - [ ] 트리 구조인가? (예: categories — depth/path 비정규화 필요)
-- [ ] 페이지네이션/필터가 필요한 list인가? (예: products — 필터 쿼리스트링 + prefix 매칭 mutate 사용)
+- [ ] 페이지네이션/필터가 필요한 list인가? (예: products — 필터 쿼리스트링 + prefix 매칭 mutate 사용) → **있으면 contract 테스트에 필터/페이지 케이스 1~2개 추가** ([workflow.md#복잡한-read는-contract에-포함-절충-룰](./workflow.md#복잡한-read는-contract에-포함-절충-룰))
 - [ ] **다른 도메인과의 협력이 필요한가?** 필요하면 `src/services/<usecase>.ts` 에 워크플로를 두고 mutations은 단일 도메인 룰만 유지 (자세한 분기 룰: [conventions.md#service-레이어-도메인-협력](./conventions.md#service-레이어-도메인-협력))
 - [ ] 1차 스코프에서 제외할 항목 명시 (이미지 업로드, 권한 등)
 
@@ -443,15 +443,22 @@ src/app/(admin)/<name>/
 
 ## 6. 검증 (작업 완료 전)
 
-### 6-1. 정적 검증
+### 6-1. 정적 검증 + 자동화 테스트
 
 ```bash
 npm run typecheck
 npm run lint
 npm run format
+npm run test
 ```
 
 모두 0 errors. warning도 처리 (필요시 `// biome-ignore` 명시).
+
+새 도메인에는 다음 테스트도 함께 추가:
+- `src/domains/<name>/mutations.test.ts` — `mutations` 함수마다 happy + edge 1개
+- `tests/contract/<name>.test.ts` — CRUD 흐름 1개 + 주요 에러 응답 2~3개
+
+자세한 룰: [workflow.md#자동화-테스트](./workflow.md#자동화-테스트)
 
 ### 6-2. 시나리오 검증
 
@@ -477,8 +484,11 @@ npm run format
 - [ ] `src/lib/openapi/routes.ts` 에 도메인 openapi import 한 줄 추가
 - [ ] `src/app/(admin)/<name>/` 페이지 3개 + `_components/` 2개
 - [ ] `app-sidebar.tsx` 메뉴 추가
+- [ ] `src/domains/<name>/mutations.test.ts` (mutations 함수마다 happy + edge 1개)
+- [ ] `tests/contract/<name>.test.ts` (CRUD 흐름 + 주요 에러 응답)
 - [ ] `npm run typecheck` 0 errors
 - [ ] `npm run lint` 0 errors
 - [ ] `npm run format` 적용
+- [ ] `npm run test` 모두 통과
 - [ ] 시나리오 8개 모두 통과
 - [ ] 커밋 메시지: `feat(<name>): <name> 도메인 풀스택 (...)` 형식

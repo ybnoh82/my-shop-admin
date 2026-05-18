@@ -69,12 +69,13 @@ import { z } from "zod";       // ❌
 
 이유: `@/lib/zod`가 `extendZodWithOpenApi`를 적용한 z를 단일 export. 직접 `zod` import 시 Turbopack의 server/client 빌드 분리에서 prototype 확장이 어긋날 수 있음.
 
-### 룰 5 — 작업 완료 전 반드시 3종 검증
+### 룰 5 — 작업 완료 전 반드시 4종 검증
 
 ```
 npm run typecheck   # tsc --noEmit
 npm run lint        # biome check
 npm run format      # biome format --write
+npm run test        # vitest (postgres 컨테이너 필요 — db:up)
 ```
 
 모두 0 errors. warning도 그냥 두지 말고 처리 (필요시 `// biome-ignore <rule>: <reason>` 명시).
@@ -101,6 +102,8 @@ npm run typecheck
 npm run lint              # biome check
 npm run lint:fix          # biome check --write
 npm run format            # biome format --write
+npm run test              # vitest (postgres 컨테이너 필요)
+npm run test:watch        # vitest watch mode (개발 중)
 ```
 
 ---

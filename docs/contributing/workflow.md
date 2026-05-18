@@ -39,18 +39,19 @@ npm run dev
 
 ## 작업 완료 정의
 
-코드 변경 후 다음 3가지 모두 0 errors:
+코드 변경 후 다음 4가지 모두 0 errors:
 
 ```bash
 npm run typecheck    # tsc --noEmit
 npm run lint         # biome check
 npm run format       # biome format --write
+npm run test         # vitest (postgres 컨테이너 필요 — db:up)
 ```
 
 또는 한 줄로:
 
 ```bash
-npm run lint:fix && npm run format && npm run typecheck
+npm run lint:fix && npm run format && npm run typecheck && npm run test
 ```
 
 **warning이 남는 경우**:
@@ -116,6 +117,55 @@ npm run lint:fix && npm run format && npm run typecheck
 5. 마이그레이션 파일을 같은 커밋에 포함
 
 prod 데이터가 생긴 이후엔 zero-downtime 정책(추후 정의 — [B12](../architecture-roadmap.md)) 따를 것.
+
+---
+
+## 자동화 테스트
+
+도메인 `mutations`와 API contract만 자동화. UI/E2E는 일회성 수동 검증(playwright MCP) 또는 사용자 판단.
+
+### 테스트 종류
+
+| 종류 | 위치 | 범위 |
+| --- | --- | --- |
+| 도메인 mutations 단위 | `src/domains/<x>/mutations.test.ts` | mutations 함수마다 happy + edge 1개 |
+| API contract | `tests/contract/<domain>.test.ts` | 도메인별 CRUD 흐름 1개 + 주요 에러 응답 2~3개 |
+| services (도메인 협력) | `src/services/<usecase>.test.ts` | 첫 사례 등장 시 컨벤션 확정 |
+
+### 실행
+
+```bash
+npm run test        # 1회 실행 (CI 사용)
+npm run test:watch  # 변경 감지 (개발 중)
+```
+
+### 테스트 DB
+
+`my_shop_admin_test` (별도 DB, 같은 docker postgres 컨테이너). vitest globalSetup이 자동 생성 + drizzle migrate. **dev DB(`my_shop_admin`)는 안 건드림**.
+
+### 매 테스트 격리
+
+`tests/setup/setup.ts`의 `beforeEach`가 모든 public 테이블을 `TRUNCATE ... RESTART IDENTITY CASCADE`. 새 테이블 추가 시 자동 포함 (pg_tables 동적 조회).
+
+### 안 하는 것 (의도된 제외)
+
+- UI 컴포넌트 단위 테스트
+- E2E 자동화 (CI에서 playwright 강제 X)
+- **단순 read `queries`** 단위 테스트 (예: `getById`, 필터 없는 `list`) — mutations/contract 테스트가 간접 커버
+- 커버리지 % 강제
+
+### 복잡한 read는 contract에 포함 (절충 룰)
+
+`queries`라도 다음 경우엔 `tests/contract/<domain>.test.ts` 안에 케이스로 추가:
+
+- **필터/검색/페이지네이션이 있는 list** (예: `listProducts(q/status/brandId/page)`)
+- 비정규화/트리/복잡 join 등으로 mutations 테스트가 의미적으로 못 잡는 read
+
+판단 기준: "이 query 로직이 깨졌을 때 mutations 테스트가 잡아주나?" → 못 잡으면 contract에 1~2개 케이스 추가. 별도 `queries.test.ts` 파일은 만들지 않음 (테스트 파일 수 폭증 방지).
+
+### CI (추후 도입 예정)
+
+어드민 기능이 일정 수준 완성된 후 GitHub Actions 등으로 도입 예정. 그 전까지는 로컬에서 `npm run test` 수동 실행. 도입 시점에 `.github/workflows/ci.yml`에 postgres service container + typecheck/lint/test 단계로 셋업.
 
 ---
 
