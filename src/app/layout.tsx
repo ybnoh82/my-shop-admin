@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 
+import { NuqsAdapter } from "nuqs/adapters/next/app";
+
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -41,13 +43,15 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <SwrProvider>
-              <div>{children}</div>
-              <div className="fixed right-4 bottom-4">
-                <DarkModeToggle />
-              </div>
-              <Toaster />
-            </SwrProvider>
+            <NuqsAdapter>
+              <SwrProvider>
+                <div>{children}</div>
+                <div className="fixed right-4 bottom-4">
+                  <DarkModeToggle />
+                </div>
+                <Toaster />
+              </SwrProvider>
+            </NuqsAdapter>
           </DarkModeProvider>
         </TooltipProvider>
       </body>

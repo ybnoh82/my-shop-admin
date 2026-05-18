@@ -190,17 +190,13 @@
 
 ---
 
-#### `[ ]` B8. URL 상태 동기화 (nuqs) [규모: S]
+#### `[x]` B8. URL 상태 동기화 (nuqs) [규모: S] — 완료 2026-05-18
 
-**현재**
-- products 목록의 필터/페이지가 `useState`만 — 새로고침/북마크/공유 시 사라짐
-
-**문제**
-- 운영 편의성 핵심 인터랙션 (어드민에서 "이 필터로 본 화면 동료에게 공유"는 자주 발생)
-
-**권장 액션**
-- `nuqs` 도입, products 목록부터 적용
-- 컨벤션: "목록 페이지의 필터/페이지는 URL에 동기화" 룰
+**완료 요약**
+- `nuqs` 도입, `src/app/layout.tsx`에 `NuqsAdapter` 설치
+- products 목록의 `q / status / brandId / page` 4개 state를 `useQueryStates`로 교체 (검색어 입력 버퍼만 `useState` 유지 → 제출 시 URL commit)
+- `clearOnDefault: true` + `history: "push"` — URL 잡음 제거 + 뒤로가기로 이전 필터 복원
+- 컨벤션 명문화: `conventions.md`에 'URL 상태 동기화 (nuqs)' 섹션 추가, `new-domain.md` 어드민 UI 항목에 안내 추가
 
 ---
 
@@ -333,4 +329,5 @@
 - 2026-05-18 **B4 부분 완료 (좁힘)** — `src/services/_shared/tx.ts` (트랜잭션 wrapper + `Tx` 타입 export), `src/services/_shared/audit.ts` (`recordAudit` stub — B5 자리). `docs/contributing/conventions.md`에 'Service 레이어(도메인 협력)' 섹션 추가. `new-domain.md` 사전 결정 체크리스트에 도메인 vs services 분기 항목 추가. 실제 services 함수는 0개 — 다음 도메인(주문 등) 작업 시 첫 사례 등장 시점에 mutations 시그니처(`tx`/`ctx` 인자) 컨벤션 확정 예정.
 - 2026-05-18 **B2 완료 (좁힘)** — vitest + 테스트 DB 자동 생성(별도 `my_shop_admin_test`) + drizzle migrate + 매 테스트 TRUNCATE. 도메인 `mutations` 테스트 3개 도메인 24개 + API contract 테스트 10개 = 6 파일 / 34 통과. `AGENTS.md` 룰 5 4종 검증으로 갱신 + `workflow.md` 자동화 테스트 섹션 + `new-domain.md` 체크리스트에 테스트 항목 추가. UI/E2E/`queries` 단위/커버리지 강제는 제외 (사용자 우려: 과도한 테스트 관리 비용 회피).
 - 2026-05-18 **B2 절충 룰 적용** — `queries` 테스트 정책을 "단순 read만 제외, **복잡한 필터/페이지 list는 contract에 흡수**"로 명문화. `tests/contract/products.test.ts`에 `listProducts` 필터(q/status/brandId) + 페이지네이션 케이스 1개 추가 (테스트 35개). `workflow.md`에 절충 룰 섹션 + `new-domain.md` 사전 결정 항목에 안내 추가. 별도 `queries.test.ts` 파일은 만들지 않음 (테스트 파일 수 폭증 방지).
+- 2026-05-18 **B8 완료** — `nuqs` 도입(`NuqsAdapter` 설치). products 목록 필터(`q/status/brandId/page`)를 `useQueryStates`로 URL 동기화. 옵션 `history: "push"` + `clearOnDefault: true`로 잡음 제거 + 히스토리 복원 가능. `conventions.md`에 'URL 상태 동기화 (nuqs)' 섹션 추가 + `new-domain.md` 어드민 UI 항목에 안내. 검색어 입력 버퍼만 `useState` 유지(매 키 입력으로 URL 갱신하지 않기 위해).
 - 2026-05-18 **CI 도입 보류 (사용자 결정)** — 어드민 기능 일정 수준 완성 후 GitHub Actions 도입 예정. `.github/workflows/ci.yml` 신설했다가 즉시 삭제. `workflow.md`의 CI 섹션은 "추후 도입 예정" 표기로 변경. 그 전까지는 로컬에서 `npm run test` 수동 실행.

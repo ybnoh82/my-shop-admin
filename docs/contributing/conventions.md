@@ -246,6 +246,60 @@ await mutate(
 
 ---
 
+## URL 상태 동기화 (nuqs)
+
+목록 페이지의 **필터/페이지네이션은 URL 쿼리스트링에 동기화**한다. `useState`로 가지면 새로고침/북마크/공유 시 사라져서 운영 편의성이 떨어진다.
+
+### 기본 규칙
+
+- 라이브러리: [`nuqs`](https://nuqs.dev) (Next.js App Router 어댑터)
+- `src/app/layout.tsx`에 `<NuqsAdapter>` 한 번만 설치 (이미 적용됨)
+- 목록 페이지의 **필터 / 정렬 / 페이지번호**는 `useQueryStates`로 묶어서 관리
+- 상세/등록/수정 페이지처럼 공유 불필요한 ephemeral UI 상태는 `useState` 그대로
+
+### 표준 형태 (products 페이지 기준)
+
+```tsx
+import {
+  parseAsInteger,
+  parseAsString,
+  parseAsStringEnum,
+  useQueryStates,
+} from "nuqs";
+
+const productStatusValues: ProductStatus[] = ["draft", "active", "inactive"];
+
+const [filters, setFilters] = useQueryStates(
+  {
+    q: parseAsString.withDefault(""),
+    status: parseAsStringEnum<ProductStatus>(productStatusValues),
+    brandId: parseAsString,
+    page: parseAsInteger.withDefault(1),
+  },
+  { history: "push", clearOnDefault: true },
+);
+const { q, status, brandId, page } = filters;
+```
+
+### 룰
+
+- **`history: "push"`** — 필터 변경이 히스토리에 쌓여 뒤로가기로 이전 필터 복원 가능
+- **`clearOnDefault: true`** — 기본값(`""`, `1` 등)은 URL에서 자동 제거 → `/products?page=1` 같은 잡음 방지
+- **enum 값**은 `parseAsStringEnum<EnumType>(values)` — 도메인 schema의 union 타입과 같이 사용. 잘못된 값은 자동으로 null
+- **"전체"/"미선택"은 `null`로 표현** — UI에서 sentinel(`__all__`)을 쓰더라도 nuqs에 넘길 땐 `null`로
+- 검색어 input은 별도 `useState`로 입력 버퍼만 두고 **제출(폼 submit/Enter)** 시 `setFilters({ q: ..., page: 1 })`로 URL에 commit — 매 키 입력마다 URL을 갱신하면 히스토리가 더러워짐
+- 필터를 바꿀 때는 항상 **`page: 1`로 리셋**
+
+### SWR 키와의 연결
+
+`useQueryStates`의 값을 그대로 `productKeys.list({ ... })`에 넘긴다. URL → state → SWR key가 단방향으로 흐르므로, 같은 URL이면 동일 캐시.
+
+### 다른 도메인으로 확장
+
+필터/페이지가 추가되는 새 목록 페이지는 위 패턴을 그대로 따른다. 별도 page-level 헬퍼는 만들지 않는다 (도메인마다 필터 형상이 달라 추상화 비용 > 이득).
+
+---
+
 ## react-hook-form 폼 패턴
 
 ### useForm 표준

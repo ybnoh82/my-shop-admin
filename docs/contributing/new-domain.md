@@ -424,6 +424,7 @@ src/app/(admin)/<name>/
 ### 5-2. 표준 구조
 
 - 목록 페이지: `useSWR(xKeys.list)` → Skeleton / Empty / Error 분기 → Table + DeleteButton
+- **필터/페이지가 있는 목록은 `useQueryStates`(nuqs)로 URL 동기화** — 패턴: [conventions.md#url-상태-동기화-nuqs](./conventions.md#url-상태-동기화-nuqs)
 - 등록 페이지: `<XForm mode="create" defaultValues={...} />`
 - 수정 페이지: `useSWR(xKeys.detail(id))` → Skeleton → `<XForm mode="edit" xId={data.id} defaultValues={...} />`
 - 폼: `useForm({ resolver: zodResolver(xInputSchema), defaultValues, mode: "onChange" })` + `Controller`

@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
 import { PencilIcon, PlusIcon, SearchIcon } from "lucide-react";
-import useSWR from "swr";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,17 +32,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-import { brandKeys } from "@/domains/brands/client";
-import type { Brand } from "@/domains/brands/schema";
-import { productKeys } from "@/domains/products/client";
-import type {
-  ProductListResponse,
-  ProductStatus,
-} from "@/domains/products/schema";
-import type { ApiClientError } from "@/lib/api/fetcher";
+import type { ProductStatus } from "@/domains/products/schema";
 import { formatKRW } from "@/lib/format";
 
 import { DeleteProductButton } from "./_components/delete-product-button";
+import { useProductsList } from "./_hooks/use-products-list";
 
 const ALL_BRAND = "__all__";
 const ALL_STATUS = "__all__";
@@ -56,27 +48,25 @@ const statusLabel: Record<ProductStatus, string> = {
 };
 
 export default function ProductsPage() {
-  const [qInput, setQInput] = useState("");
-  const [q, setQ] = useState("");
-  const [status, setStatus] = useState<ProductStatus | undefined>(undefined);
-  const [brandId, setBrandId] = useState<string | undefined>(undefined);
-  const [page, setPage] = useState(1);
-  const pageSize = 20;
+  const {
+    filters: { status, brandId, page },
+    qInput,
+    setQInput,
+    submitSearch,
+    setStatus,
+    setBrandId,
+    setPage,
+    pageSize,
+    totalPages,
+    data,
+    brands,
+    isLoading,
+    error,
+  } = useProductsList();
 
-  const key = productKeys.list({ q, status, brandId, page, pageSize });
-  const { data, error, isLoading } = useSWR<
-    ProductListResponse,
-    ApiClientError
-  >(key);
-
-  const { data: brandsData } = useSWR<Brand[]>(brandKeys.list);
-
-  const totalPages = data ? Math.max(1, Math.ceil(data.total / pageSize)) : 1;
-
-  const applyFilters = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setQ(qInput.trim());
-    setPage(1);
+    submitSearch();
   };
 
   return (
@@ -97,7 +87,7 @@ export default function ProductsPage() {
       </header>
 
       <form
-        onSubmit={applyFilters}
+        onSubmit={onSubmit}
         className="mb-4 flex flex-wrap items-center gap-2"
       >
         <div className="relative min-w-[200px] flex-1">
@@ -111,10 +101,9 @@ export default function ProductsPage() {
         </div>
         <Select
           value={status ?? ALL_STATUS}
-          onValueChange={(v) => {
-            setStatus(v === ALL_STATUS ? undefined : (v as ProductStatus));
-            setPage(1);
-          }}
+          onValueChange={(v) =>
+            setStatus(v === ALL_STATUS ? null : (v as ProductStatus))
+          }
         >
           <SelectTrigger className="w-32">
             <SelectValue placeholder="상태" />
@@ -128,17 +117,14 @@ export default function ProductsPage() {
         </Select>
         <Select
           value={brandId ?? ALL_BRAND}
-          onValueChange={(v) => {
-            setBrandId(v === ALL_BRAND ? undefined : v);
-            setPage(1);
-          }}
+          onValueChange={(v) => setBrandId(v === ALL_BRAND ? null : v)}
         >
           <SelectTrigger className="w-44">
             <SelectValue placeholder="브랜드" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL_BRAND}>전체 브랜드</SelectItem>
-            {(brandsData ?? []).map((b) => (
+            {brands.map((b) => (
               <SelectItem key={b.id} value={b.id}>
                 {b.name}
               </SelectItem>
